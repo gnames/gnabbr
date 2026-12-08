@@ -40,6 +40,11 @@ type Name struct {
 	// Start is the position of the name in runes from the start of the
 	// document.
 	Start int `json:"start"`
+
+	// IsLongSHint is true for a lone genus that is only a hint, because its
+	// long s was read as `f`, and could be a real `f`: `Aster` from `After`.
+	// It gives way to multinomials of the same genus.
+	IsLongSHint bool `json:"isLongSHint,omitempty"`
 }
 
 // Section is an autonomous part of a document given as a rune range.

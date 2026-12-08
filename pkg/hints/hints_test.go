@@ -39,6 +39,29 @@ func TestNew(t *testing.T) {
 	assert.Empty(hs[4])
 }
 
+func TestNewLongS(t *testing.T) {
+	names := []doc.Name{
+		{Name: "Aster alpinus", Start: 0},
+		{Name: "Arabis", Start: 50},
+		{Name: "Aster", Start: 100, IsLongSHint: true},
+		{Name: "A. annuus", Start: 200},
+	}
+	scope := []int{0, 1, 2, 3}
+
+	// The multinomial wins, though it is farther.
+	hs := hints.New(names, scope, 1000, 5)
+	assert.Equal(t, []string{"Arabis", "Aster alpinus"}, hs[3])
+
+	// The multinomial is out of the window.
+	hs = hints.New(names, scope, 150, 5)
+	assert.Equal(t, []string{"Aster", "Arabis"}, hs[3])
+
+	// A genus found in the text is a hint as before.
+	names[2].IsLongSHint = false
+	hs = hints.New(names, scope, 1000, 5)
+	assert.Equal(t, []string{"Aster", "Arabis"}, hs[3])
+}
+
 func TestGenera(t *testing.T) {
 	assert := assert.New(t)
 	assert.Equal("Carex", hints.Genus("Carex alba"))

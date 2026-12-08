@@ -26,14 +26,18 @@ import (
 // the scope and at most window runes back, with genera that start with
 // the abbreviation, nearest first. Each of the nearest limit genera
 // gives its nearest name, and its names with the epithet of the
-// abbreviated name.
+// abbreviated name. A hint from long s (doc.Name.IsLongSHint) is ignored
+// if the window has a multinomial of the same genus.
 func New(names []doc.Name, scope []int, window, limit int) map[int][]string {
 	type mention struct {
 		genus, hint, epithet string
 		start                int
+		isLongS              bool
 	}
 	res := make(map[int][]string)
 	var seen []mention
+	// multinomials has the start of the latest multinomial of a genus.
+	multinomials := make(map[string]int)
 	for _, i := range scope {
 		n := names[i]
 		if a, ok := abbrname.Parse(n.Name); ok {
@@ -45,6 +49,12 @@ func New(names []doc.Name, scope []int, window, limit int) map[int][]string {
 				}
 				if !strings.HasPrefix(m.genus, a.Prefix) || slices.Contains(hs, m.hint) {
 					continue
+				}
+				if m.isLongS {
+					start, ok := multinomials[m.genus]
+					if ok && n.Start-start <= window {
+						continue
+					}
 				}
 				switch {
 				case !slices.Contains(genera, m.genus):
@@ -63,9 +73,10 @@ func New(names []doc.Name, scope []int, window, limit int) map[int][]string {
 			continue
 		}
 		if g := abbrname.Genus(n.Name); g != "" {
-			m := mention{genus: g, hint: g, start: n.Start}
+			m := mention{genus: g, hint: g, start: n.Start, isLongS: n.IsLongSHint}
 			if ws := strings.Fields(n.Name); len(ws) > 1 {
 				m.hint, m.epithet = n.Name, ws[1]
+				multinomials[g] = n.Start
 			}
 			seen = append(seen, m)
 		}

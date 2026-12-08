@@ -1,5 +1,15 @@
 # Changelog
 
+The gnabbr project follows [Semantic Versioning guidelines].
+
+## [v0.0.2] - 2026-12-17
+
+- Add: `doc.Name.IsLongSHint` marks a lone genus with a long s that was read
+  as `f` (`Aster` from `After`). It is a hint only if there is no multinomial
+  of the same genus in the window. It means that such genera behave similar to
+  ambiguous genera.
+- Update: Go module dependencies.
+
 ## [v0.0.1] - 2026-11-02
 
 - Add: Go library that resolves abbreviated genera of scientific names in
@@ -27,3 +37,17 @@
   recall on the BHL holdout gold set).
 - Remove: CLI (`resolve`, `tune`), configuration file and logging;
   gnabbr is a library only.
+
+## Footnotes
+
+This document follows [changelog guidelines]
+
+<!-- Versions -->
+
+[v0.0.2]: https://github.com/gnames/gnabbr/compare/v0.0.1...v0.0.2
+[v0.0.1]: https://github.com/gnames/gnabbr/tree/v0.0.1
+
+<!-- Links -->
+
+[changelog guidelines]: https://github.com/olivierlacan/keep-a-changelog
+[semantic versioning guidelines]: https://semver.org/
